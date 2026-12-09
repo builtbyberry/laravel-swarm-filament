@@ -1,5 +1,16 @@
 # Upgrading Laravel Swarm — Filament
 
+## v0.5.0
+
+Core `^0.29` is supported alongside every previously supported `^0.19` through
+`^0.28` range. Filament 5 and PHP 8.4+ requirements remain. Core 0.29 itself
+requires Laravel 13.44.1 or later and adds three durable migrations; follow
+core's own upgrade guide for application changes. Applications with
+database-backed durable runs need the drained cutover core's "Upgrading to
+v0.29.0" section describes before they run those migrations. This companion
+neither migrates core tables nor rewrites history, and makes no runtime, schema
+or usage-accounting change; it needs no action of its own.
+
 ## v0.4.0
 
 Core `^0.28` is supported alongside every previously supported `^0.19` through
