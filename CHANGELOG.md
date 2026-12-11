@@ -6,11 +6,11 @@ Compatibility with Laravel Swarm v0.29.0.
 
 ### Added
 
-- PHP 8.4/8.5 `native1-029` minimum/current compatibility lanes using the v0.29 core candidate `22d76f3` with official Laravel AI 1.x, alongside the eight retained dependency profiles (ten overall). Adds discriminating controls that reject a v0.28 core, and a Laravel below 13.44.1, on the v0.29 lanes.
+- PHP 8.4/8.5 `native1-029` minimum/current compatibility lanes using the v0.29 core candidate `4bb1dc3` with official Laravel AI 1.x, alongside the eight retained dependency profiles (ten overall). Adds discriminating controls that reject a v0.28 core, and a Laravel below 13.46.0, on the v0.29 lanes.
 
 ### Changed
 
-- Admit core `^0.29` while retaining all `^0.19`–`^0.28` ranges. Core 0.29 raises its own Laravel minimum to 13.44.1, which Composer enforces when core 0.29 is installed. No runtime, schema, or usage-accounting change.
+- Admit core `^0.29` while retaining all `^0.19`–`^0.28` ranges. Core 0.29 raises its own Laravel minimum to 13.46.0, which Composer enforces when core 0.29 is installed. No runtime, schema, or usage-accounting change.
 
 ## v0.4.0 - 2026-10-06
 

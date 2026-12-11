@@ -59,7 +59,7 @@ jobs:
         run: |
           core_ref=e25842cab4291837dcce2ff6f4815e58feab9079
           if [[ '${{ matrix.dependencies }}' == native1-029-* ]]; then
-            core_ref=22d76f33e70f84c5fbf6b43da967358b02bb62a8
+            core_ref=4bb1dc38ea39ce1f78a56220e4693359613fe281
           elif [[ '${{ matrix.dependencies }}' == native1-028-* ]]; then
             core_ref=269f749102f8d4c525c12e5486c3f57893d78d6b
           elif [[ '${{ matrix.dependencies }}' == native1-* ]]; then

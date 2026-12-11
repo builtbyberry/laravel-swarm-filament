@@ -8,7 +8,7 @@ Free, read-only [Filament](https://filamentphp.com) observability panel for [Lar
 
 - PHP 8.4+
 - Filament 5.x
-- `builtbyberry/laravel-swarm` ^0.19 through ^0.29
+- `builtbyberry/laravel-swarm` ^0.19 through ^0.29 (core 0.29 requires Laravel 13.46.0 or later)
 
 The v0.3.0 `^0.27` compatibility work was tested against pinned core candidate
 `48ad4ef690363ca40ba7d3bd50e63e7fbe76ba4b`, with official Laravel AI v1.0.0
@@ -17,7 +17,7 @@ The v0.4.0 `^0.28` work adds the same minimum/current native-AI lanes against th
 frozen core v0.28.0 candidate `269f749102f8d4c525c12e5486c3f57893d78d6b`
 (release/v0.28.0); no runtime, schema or accounting change.
 The v0.5.0 `^0.29` work adds the same minimum/current native-AI lanes against the
-core v0.29.0 candidate `22d76f33e70f84c5fbf6b43da967358b02bb62a8`
+core v0.29.0 candidate `4bb1dc38ea39ce1f78a56220e4693359613fe281`
 (release/v0.29.0); no runtime, schema or accounting change.
 CI retains lowest dependencies, published core v0.25.0, and the prior core 0.26
 candidate `e25842cab4291837dcce2ff6f4815e58feab9079` with minimum/current official

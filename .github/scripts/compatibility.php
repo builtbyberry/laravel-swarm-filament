@@ -10,7 +10,7 @@ const CORE = 'builtbyberry/laravel-swarm';
 const CANDIDATE_REF = 'e25842cab4291837dcce2ff6f4815e58feab9079';
 const NATIVE_CANDIDATE_REF = '48ad4ef690363ca40ba7d3bd50e63e7fbe76ba4b';
 const NATIVE_CANDIDATE_028_REF = '269f749102f8d4c525c12e5486c3f57893d78d6b';
-const NATIVE_CANDIDATE_029_REF = '22d76f33e70f84c5fbf6b43da967358b02bb62a8';
+const NATIVE_CANDIDATE_029_REF = '4bb1dc38ea39ce1f78a56220e4693359613fe281';
 const NATIVE_AI_MINIMUM_REF = '101c7ea33cd8569d82570f753fbf38e48b7d3d95';
 const PUBLISHED_REF = 'be7df78e8fde12362cfff9007cfe723d572a5e4f';
 const AI_MINIMUM_REF = 'ee2c5162838d440c4e2e629ea93c8c87e838eaed';
@@ -107,7 +107,7 @@ function verify(array $locked, array $installed, string $lane): array
             }
         } elseif ($name === 'laravel/framework') {
             check(str_starts_with($version, '13.'), 'Expected Laravel 13.');
-            check(! $core029 || version_compare($version, '13.44.1', '>='), 'Core 0.29 requires Laravel 13.44.1 or later.');
+            check(! $core029 || version_compare($version, '13.46.0', '>='), 'Core 0.29 requires Laravel 13.46.0 or later.');
         } elseif ($name === 'livewire/livewire') {
             check(str_starts_with($version, '4.'), 'Filament 5 requires Livewire 4.');
         } elseif (isset(FILAMENT_REPOSITORIES[$name])) {
