@@ -17,7 +17,7 @@ The v0.4.0 `^0.28` work adds the same minimum/current native-AI lanes against th
 frozen core v0.28.0 candidate `269f749102f8d4c525c12e5486c3f57893d78d6b`
 (release/v0.28.0); no runtime, schema or accounting change.
 The v0.5.0 `^0.29` work adds the same minimum/current native-AI lanes against the
-core v0.29.0 candidate `d191246eef3793854ec0612190877b4cd1fdab27`
+core v0.29.0 candidate `22d76f33e70f84c5fbf6b43da967358b02bb62a8`
 (release/v0.29.0); no runtime, schema or accounting change.
 CI retains lowest dependencies, published core v0.25.0, and the prior core 0.26
 candidate `e25842cab4291837dcce2ff6f4815e58feab9079` with minimum/current official

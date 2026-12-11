@@ -6,7 +6,7 @@ Compatibility with Laravel Swarm v0.29.0.
 
 ### Added
 
-- PHP 8.4/8.5 `native1-029` minimum/current compatibility lanes using the v0.29 core candidate `d191246` with official Laravel AI 1.x, alongside the eight retained dependency profiles (ten overall). Adds discriminating controls that reject a v0.28 core, and a Laravel below 13.44.1, on the v0.29 lanes.
+- PHP 8.4/8.5 `native1-029` minimum/current compatibility lanes using the v0.29 core candidate `22d76f3` with official Laravel AI 1.x, alongside the eight retained dependency profiles (ten overall). Adds discriminating controls that reject a v0.28 core, and a Laravel below 13.44.1, on the v0.29 lanes.
 
 ### Changed
 
