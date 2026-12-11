@@ -41,7 +41,7 @@ foreach (LANES as $lane) {
     $set = packages([
         package(CORE, $native ? ($core029 ? '0.29.0' : ($core028 ? '0.28.0' : '0.27.0')) : ($adoption ? '0.26.0' : 'v0.25.0'), $adoption ? $candidateRef : PUBLISHED_REF),
         package('laravel/ai', $native ? 'v1.0.0' : ($adoption ? 'v0.11.2' : 'v0.10.0'), $native ? NATIVE_AI_MINIMUM_REF : ($adoption ? AI_MINIMUM_REF : str_repeat('a', 40))),
-        package('laravel/framework', $core029 ? 'v13.44.1' : 'v13.16.0', str_repeat('b', 40)),
+        package('laravel/framework', $core029 ? 'v13.46.0' : 'v13.16.0', str_repeat('b', 40)),
         package('livewire/livewire', $minimum ? 'v4.0.0' : 'v4.1.0', str_repeat('c', 40)),
         package('filament/filament', 'v5.0.0', str_repeat('f', 40)),
         package('filament/support', 'v5.0.0', str_repeat('e', 40)),
@@ -127,7 +127,7 @@ foreach (LANES as $lane) {
     rejects(fn () => verify($set, $bad, $lane), 'lock/install contract mismatch');
     $controls += 3;
     $differentInstalled = $set;
-    $differentInstalled['laravel/framework'] = package('laravel/framework', $core029 ? 'v13.45.0' : 'v13.17.0', str_repeat('e', 40));
+    $differentInstalled['laravel/framework'] = package('laravel/framework', $core029 ? 'v13.46.1' : 'v13.17.0', str_repeat('e', 40));
     rejects(fn () => verify($set, $differentInstalled, $lane), 'valid installed package differs from lock');
     $controls++;
     foreach ([CORE, 'laravel/ai'] as $name) {
@@ -150,7 +150,7 @@ foreach (LANES as $lane) {
         $bad[CORE] = package(CORE, '0.28.0', NATIVE_CANDIDATE_028_REF);
         rejects(fn () => verify($bad, $bad, $lane), 'previous native core generation');
         $bad = $set;
-        $bad['laravel/framework'] = package('laravel/framework', 'v13.44.0', str_repeat('b', 40));
+        $bad['laravel/framework'] = package('laravel/framework', 'v13.45.0', str_repeat('b', 40));
         rejects(fn () => verify($bad, $bad, $lane), 'Laravel below the core 0.29 minimum');
         $controls += 2;
     }
