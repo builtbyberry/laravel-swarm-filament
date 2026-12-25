@@ -1,5 +1,16 @@
 # Upgrading Laravel Swarm — Filament
 
+## v0.6.0
+
+Core `^0.30` is supported alongside every previously supported `^0.19` through
+`^0.29` range. Core 0.30 requires `laravel/ai` 1.3.0 or later and Laravel 13.46.0
+or later, and has a migration: follow core's "Upgrading to v0.30.0" section,
+including its order of the upgrade, before you run it. Update core and this
+package in the same `composer update`. This package needs no action of its own.
+
+With core 0.30, a paused durable run that also has an open wait is listed as
+`paused`. Earlier core versions listed it as `waiting`.
+
 ## v0.5.0
 
 Core `^0.29` is supported alongside every previously supported `^0.19` through

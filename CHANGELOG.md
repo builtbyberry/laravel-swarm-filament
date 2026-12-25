@@ -1,5 +1,16 @@
 # Changelog
 
+## v0.6.0 - unreleased
+
+Compatibility with Laravel Swarm v0.30.0.
+
+### Added
+
+- Allow Laravel Swarm `^0.30`, keeping the existing `^0.19`–`^0.29` ranges. Core 0.30 requires `laravel/ai` `^1.3.0` and Laravel 13.46.0 or later.
+- Test against the published core v0.30.0 on PHP 8.4 and 8.5, with the lowest and the current dependencies it accepts (`published-0.30-minimum` and `published-0.30-current`). The dependency guard rejects core v0.29, `laravel/ai` below 1.3.0 and Laravel below 13.46.0 on these lanes.
+
+No runtime, schema or configuration change in this package.
+
 ## v0.5.0 - 2026-12-11
 
 Compatibility with Laravel Swarm v0.29.0.
