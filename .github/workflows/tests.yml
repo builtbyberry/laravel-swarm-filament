@@ -31,6 +31,8 @@ jobs:
           - native1-028-current
           - native1-029-minimum
           - native1-029-current
+          - published-0.30-minimum
+          - published-0.30-current
 
     steps:
       - name: Checkout code
@@ -48,9 +50,9 @@ jobs:
       - name: Preserve original manifest for guard tests
         run: cp composer.json "$RUNNER_TEMP/filament-composer.json"
 
-      - name: Prepare published baseline
-        if: matrix.dependencies == 'published-0.25'
-        run: php .github/scripts/compatibility.php prepare published-0.25
+      - name: Prepare published core baseline
+        if: startsWith(matrix.dependencies, 'published-')
+        run: php .github/scripts/compatibility.php prepare '${{ matrix.dependencies }}'
 
       # This manifest and archive are pinned candidate inputs, not a published tag.
       - name: Prepare pinned core candidate
@@ -71,11 +73,11 @@ jobs:
           php .github/scripts/compatibility.php prepare '${{ matrix.dependencies }}' "$RUNNER_TEMP/core-candidate.json"
 
       - name: Install current stable dependencies
-        if: matrix.dependencies == 'published-0.25' || matrix.dependencies == 'adoption-current' || matrix.dependencies == 'native1-current' || matrix.dependencies == 'native1-028-current' || matrix.dependencies == 'native1-029-current'
+        if: matrix.dependencies == 'published-0.25' || matrix.dependencies == 'adoption-current' || matrix.dependencies == 'native1-current' || matrix.dependencies == 'native1-028-current' || matrix.dependencies == 'native1-029-current' || matrix.dependencies == 'published-0.30-current'
         run: composer update --prefer-stable --prefer-dist --no-interaction --no-progress
 
       - name: Install lowest dependencies
-        if: matrix.dependencies == 'lowest' || matrix.dependencies == 'adoption-minimum' || matrix.dependencies == 'native1-minimum' || matrix.dependencies == 'native1-028-minimum' || matrix.dependencies == 'native1-029-minimum'
+        if: matrix.dependencies == 'lowest' || matrix.dependencies == 'adoption-minimum' || matrix.dependencies == 'native1-minimum' || matrix.dependencies == 'native1-028-minimum' || matrix.dependencies == 'native1-029-minimum' || matrix.dependencies == 'published-0.30-minimum'
         run: composer update --prefer-lowest --prefer-stable --prefer-dist --no-interaction --no-progress
 
       - name: Test dependency evidence guards
@@ -88,11 +90,11 @@ jobs:
         run: composer test
 
       - name: Execute static analysis
-        if: matrix.dependencies == 'published-0.25' || matrix.dependencies == 'adoption-current' || matrix.dependencies == 'native1-current' || matrix.dependencies == 'native1-028-current' || matrix.dependencies == 'native1-029-current'
+        if: matrix.dependencies == 'published-0.25' || matrix.dependencies == 'adoption-current' || matrix.dependencies == 'native1-current' || matrix.dependencies == 'native1-028-current' || matrix.dependencies == 'native1-029-current' || matrix.dependencies == 'published-0.30-current'
         run: |
           vendor/bin/phpstan clear-result-cache
           composer analyse
 
       - name: Execute code style check
-        if: matrix.dependencies == 'published-0.25' || matrix.dependencies == 'adoption-current' || matrix.dependencies == 'native1-current' || matrix.dependencies == 'native1-028-current' || matrix.dependencies == 'native1-029-current'
+        if: matrix.dependencies == 'published-0.25' || matrix.dependencies == 'adoption-current' || matrix.dependencies == 'native1-current' || matrix.dependencies == 'native1-028-current' || matrix.dependencies == 'native1-029-current' || matrix.dependencies == 'published-0.30-current'
         run: composer lint

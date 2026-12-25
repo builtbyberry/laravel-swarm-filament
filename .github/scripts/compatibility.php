@@ -15,7 +15,10 @@ const NATIVE_AI_MINIMUM_REF = '101c7ea33cd8569d82570f753fbf38e48b7d3d95';
 const PUBLISHED_REF = 'be7df78e8fde12362cfff9007cfe723d572a5e4f';
 const AI_MINIMUM_REF = 'ee2c5162838d440c4e2e629ea93c8c87e838eaed';
 const FILAMENT_REPOSITORIES = ['filament/filament' => 'filamentphp/panels', 'filament/support' => 'filamentphp/support'];
-const LANES = ['lowest', 'published-0.25', 'adoption-minimum', 'adoption-current', 'native1-minimum', 'native1-current', 'native1-028-minimum', 'native1-028-current', 'native1-029-minimum', 'native1-029-current'];
+// Published core v0.30.0 and the lowest official AI release it accepts.
+const PUBLISHED_030_REF = '5016a82c6f86f6c3df8f0401114b952e5d2d721a';
+const PUBLISHED_030_AI_MINIMUM_REF = '6837b4c557f67e04e8a13d882fe7724032278c27';
+const LANES = ['lowest', 'published-0.25', 'adoption-minimum', 'adoption-current', 'native1-minimum', 'native1-current', 'native1-028-minimum', 'native1-028-current', 'native1-029-minimum', 'native1-029-current', 'published-0.30-minimum', 'published-0.30-current'];
 
 function check(bool $condition, string $message): void
 {
@@ -32,12 +35,15 @@ function readJson(string $path): array
 function prepare(array $root, string $lane, ?array $candidate): array
 {
     check(in_array($lane, LANES, true), 'Unknown compatibility lane.');
-    check(($root['require'][CORE] ?? null) === '^0.19 || ^0.20 || ^0.21 || ^0.22 || ^0.23 || ^0.24 || ^0.25 || ^0.26 || ^0.27 || ^0.28 || ^0.29', 'Keep the complete supported core range.');
+    check(($root['require'][CORE] ?? null) === '^0.19 || ^0.20 || ^0.21 || ^0.22 || ^0.23 || ^0.24 || ^0.25 || ^0.26 || ^0.27 || ^0.28 || ^0.29 || ^0.30', 'Keep the complete supported core range.');
     $native = str_starts_with($lane, 'native1-');
     $core028 = str_contains($lane, '-028');
     $core029 = str_contains($lane, '-029');
     if ($lane === 'published-0.25') {
         $root['require'][CORE] = '0.25.0';
+    } elseif (str_starts_with($lane, 'published-0.30-')) {
+        $root['require'][CORE] = '0.30.0';
+        $root['require-dev']['laravel/ai'] = $lane === 'published-0.30-minimum' ? '1.3.0' : '^1.3.0';
     } elseif (str_starts_with($lane, 'adoption-') || $native) {
         check(($candidate['name'] ?? null) === CORE, 'Expected the official core candidate manifest.');
         check(($candidate['require']['laravel/ai'] ?? null) === ($native ? '^1.0' : '^0.11.2'), 'Unexpected candidate AI contract.');
@@ -69,6 +75,7 @@ function verify(array $locked, array $installed, string $lane): array
     $core028 = str_contains($lane, '-028');
     $core029 = str_contains($lane, '-029');
     $adoption = str_starts_with($lane, 'adoption-') || $native;
+    $core030 = str_starts_with($lane, 'published-0.30-');
     $evidence = [];
     foreach ([CORE, 'laravel/ai', 'laravel/framework', 'livewire/livewire', ...array_keys(FILAMENT_REPOSITORIES)] as $name) {
         $lock = $locked[$name] ?? [];
@@ -87,7 +94,9 @@ function verify(array $locked, array $installed, string $lane): array
             && ($actual['dist']['reference'] ?? null) === $ref
             && ($actual['dist']['url'] ?? null) === "https://api.github.com/repos/{$repository}/zipball/{$ref}", "{$name}: expected matching official archive.");
         if ($name === CORE) {
-            if ($adoption || $lane === 'published-0.25') {
+            if ($core030) {
+                check($version === '0.30.0' && $ref === PUBLISHED_030_REF, 'Expected published core v0.30.0 at its tag commit.');
+            } elseif ($adoption || $lane === 'published-0.25') {
                 check($version === ($native ? ($core029 ? '0.29.0' : ($core028 ? '0.28.0' : '0.27.0')) : ($adoption ? '0.26.0' : '0.25.0')), 'Wrong core version for lane.');
                 check($ref === ($native ? ($core029 ? NATIVE_CANDIDATE_029_REF : ($core028 ? NATIVE_CANDIDATE_028_REF : NATIVE_CANDIDATE_REF)) : ($adoption ? CANDIDATE_REF : PUBLISHED_REF)), 'Wrong core source for lane.');
             } else {
@@ -105,9 +114,14 @@ function verify(array $locked, array $installed, string $lane): array
                     check($version === '0.11.2' && $ref === AI_MINIMUM_REF, 'Expected exact official AI minimum.');
                 }
             }
+        } elseif ($name === 'laravel/ai' && $core030) {
+            check(version_compare($version, '1.3.0', '>=') && version_compare($version, '2.0.0', '<'), 'Core 0.30 requires official stable AI ^1.3.0.');
+            if ($lane === 'published-0.30-minimum') {
+                check($version === '1.3.0' && $ref === PUBLISHED_030_AI_MINIMUM_REF, 'Expected exact official AI minimum for core 0.30.');
+            }
         } elseif ($name === 'laravel/framework') {
             check(str_starts_with($version, '13.'), 'Expected Laravel 13.');
-            check(! $core029 || version_compare($version, '13.46.0', '>='), 'Core 0.29 requires Laravel 13.46.0 or later.');
+            check(! ($core029 || $core030) || version_compare($version, '13.46.0', '>='), 'Core 0.29 and later require Laravel 13.46.0 or later.');
         } elseif ($name === 'livewire/livewire') {
             check(str_starts_with($version, '4.'), 'Filament 5 requires Livewire 4.');
         } elseif (isset(FILAMENT_REPOSITORIES[$name])) {
@@ -120,6 +134,11 @@ function verify(array $locked, array $installed, string $lane): array
     $constraint = $locked['filament/support']['require']['livewire/livewire'] ?? null;
     check(is_string($constraint) && ($installed['filament/support']['require']['livewire/livewire'] ?? null) === $constraint, 'Installed Livewire contract differs from lock or is absent.');
     check(Semver::satisfies($installed['livewire/livewire']['version'], $constraint), 'Livewire does not satisfy the resolved Filament support contract.');
+
+    if ($core030) {
+        check(($locked[CORE]['require']['laravel/ai'] ?? null) === '^1.3.0'
+            && ($installed[CORE]['require']['laravel/ai'] ?? null) === '^1.3.0', 'Expected the core 0.30 AI contract in lock and installed metadata.');
+    }
 
     return $evidence;
 }
@@ -137,7 +156,7 @@ if (realpath($_SERVER['SCRIPT_FILENAME']) === __FILE__) {
             $lock = readJson('composer.lock');
             $installed = readJson('vendor/composer/installed.json');
             $evidence = verify(packages(array_merge($lock['packages'], $lock['packages-dev'])), packages($installed['packages']), $lane);
-            echo ($lane === 'lowest' || $lane === 'published-0.25' ? 'Published dependency lane' : 'Pinned candidate lane; NOT published-installability proof')."\n";
+            echo ($lane === 'lowest' || str_starts_with($lane, 'published-') ? 'Published dependency lane' : 'Pinned candidate lane; NOT published-installability proof')."\n";
             echo implode("\n", $evidence)."\n";
         }
     } catch (\Throwable $e) {

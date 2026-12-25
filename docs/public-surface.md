@@ -43,7 +43,8 @@ Published to `config/swarm-filament.php` via
 
 ## Upstream dependency
 
-Core 0.29 requires Laravel 13.46.0 or later.
+Core 0.29 and later require Laravel 13.46.0 or later. Core 0.30 also requires
+`laravel/ai` 1.3.0 or later.
 
 Reads persisted data only through laravel-swarm v0.19's public read contracts
 (`InspectsDurableRuns`, `ReadableRunHistoryStore`, `SnapshotsMemory`,
