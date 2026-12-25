@@ -1,6 +1,6 @@
 # Changelog
 
-## v0.6.0 - unreleased
+## v0.6.0 - 2026-12-25
 
 Compatibility with Laravel Swarm v0.30.0.
 
