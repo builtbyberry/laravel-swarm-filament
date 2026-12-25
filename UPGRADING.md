@@ -8,8 +8,8 @@ or later, and has a migration: follow core's "Upgrading to v0.30.0" section,
 including its order of the upgrade, before you run it. Update core and this
 package in the same `composer update`. This package needs no action of its own.
 
-With core 0.30, a paused durable run that also has an open wait is listed as
-`paused`. Earlier core versions listed it as `waiting`.
+With core 0.30, calling `wait()` or `dispatchChildSwarm()` on a paused durable run
+leaves it listed as `paused`. Earlier core versions listed it as `waiting`.
 
 ## v0.5.0
 
