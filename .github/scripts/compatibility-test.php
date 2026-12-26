@@ -40,8 +40,8 @@ foreach (LANES as $lane) {
     $candidateRef = $core029 ? NATIVE_CANDIDATE_029_REF : ($core028 ? NATIVE_CANDIDATE_028_REF : ($native ? NATIVE_CANDIDATE_REF : CANDIDATE_REF));
     $minimum = in_array($lane, ['lowest', 'adoption-minimum', 'native1-minimum', 'native1-028-minimum', 'native1-029-minimum', 'published-0.30-minimum'], true);
     $set = packages([
-        package(CORE, $native ? ($core029 ? '0.29.0' : ($core028 ? '0.28.0' : '0.27.0')) : ($adoption ? '0.26.0' : 'v0.26.0'), $adoption ? $candidateRef : str_repeat('8', 40)),
-        package('laravel/ai', $native ? 'v1.3.0' : 'v0.11.3', $native ? NATIVE_AI_MINIMUM_REF : ($adoption ? AI_MINIMUM_REF : str_repeat('a', 40))),
+        package(CORE, $native ? ($core029 ? '0.29.0' : ($core028 ? '0.28.0' : '0.27.0')) : ($adoption ? '0.26.0' : 'v0.26.0'), $adoption ? $candidateRef : PUBLISHED_026_REF),
+        package('laravel/ai', $native ? 'v1.3.0' : 'v0.11.3', $native ? NATIVE_AI_MINIMUM_REF : AI_MINIMUM_REF),
         package('laravel/framework', $core029 || $core030 ? 'v13.46.0' : 'v13.16.0', str_repeat('b', 40)),
         package('livewire/livewire', $minimum ? 'v4.0.0' : 'v4.1.0', str_repeat('c', 40)),
         package('filament/filament', 'v5.0.0', str_repeat('f', 40)),
@@ -68,9 +68,6 @@ foreach (LANES as $lane) {
             $controls += 2;
         }
         foreach (['dev-main', 'v99.0.0'] as $version) {
-            if ($name === 'laravel/ai' && ! $adoption && ! $core030 && $version === 'v99.0.0') {
-                continue; // Legacy lanes retain their own transitive AI constraints.
-            }
             $bad = $set;
             $bad[$name]['version'] = $version;
             rejects(fn () => verify($bad, $bad, $lane), "incorrect {$name} version");
@@ -126,7 +123,16 @@ foreach (LANES as $lane) {
         $bad = $set;
         $bad[CORE]['version'] = 'v0.25.0';
         rejects(fn () => verify($bad, $bad, $lane), 'core below the oldest installable line');
-        $controls++;
+        $bad = $set;
+        $bad[CORE] = array_replace($set[CORE], package(CORE, '0.26.0', CANDIDATE_REF));
+        rejects(fn () => verify($bad, $bad, $lane), 'unpublished candidate as published core');
+        $controls += 2;
+        foreach (['0.10.3' => str_repeat('a', 40), '0.11.2' => str_repeat('a', 40), '1.3.0' => NATIVE_AI_MINIMUM_REF] as $wrongAi => $wrongAiRef) {
+            $bad = $set;
+            $bad['laravel/ai'] = package('laravel/ai', 'v'.$wrongAi, $wrongAiRef);
+            rejects(fn () => verify($bad, $bad, $lane), 'AI outside the lowest core 0.26 resolution');
+            $controls++;
+        }
     }
     if ($adoption && $minimum) {
         $bad = $set;
@@ -164,7 +170,7 @@ foreach (LANES as $lane) {
     rejects(fn () => verify($set, $differentInstalled, $lane), 'valid installed package differs from lock');
     $controls++;
     foreach ([CORE, 'laravel/ai'] as $name) {
-        if (($name === CORE && $lane === 'lowest') || ($name === 'laravel/ai' && ! in_array($lane, ['adoption-minimum', 'native1-minimum', 'native1-028-minimum', 'native1-029-minimum', 'published-0.30-minimum'], true))) {
+        if ($name === 'laravel/ai' && ! in_array($lane, ['lowest', 'adoption-minimum', 'native1-minimum', 'native1-028-minimum', 'native1-029-minimum', 'published-0.30-minimum'], true)) {
             continue;
         }
         $bad = $set;
