@@ -2,12 +2,16 @@
 
 ## Unreleased
 
+### Removed
+
+- Drop support for Laravel Swarm 0.19 to 0.25. Every `laravel/ai` release those versions accept is blocked by a security advisory, so Composer no longer resolves a new install of them by default. Laravel Swarm 0.26 to 0.30 is still supported. Applications on an older version can stay on v0.6 of this package until they upgrade core.
+
 ### Changed
 
 - By default, Composer no longer resolves to `laravel/ai` 0.11.2 and earlier, or 1.0.0 through 1.2.3, because of security advisories. The compatibility lanes now use the lowest releases it still resolves to: `laravel/ai` 0.11.3 with core 0.26, and 1.3.0 with core 0.27 to 0.29.
-- Core 0.19 to 0.25 is still allowed by `composer.json` but is no longer tested, because every `laravel/ai` release those versions accept is blocked. The `published-0.25` lane is removed, and the `lowest` lane now resolves core 0.26.
+- The `published-0.25` lane is removed, and the `lowest` lane now resolves core 0.26.
 
-No runtime, schema, configuration or dependency range change in this package.
+No runtime, schema or configuration change in this package.
 
 ## v0.6.0 - 2026-12-25
 

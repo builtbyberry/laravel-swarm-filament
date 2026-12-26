@@ -1,5 +1,11 @@
 # Upgrading Laravel Swarm — Filament
 
+## Unreleased
+
+Laravel Swarm 0.19 to 0.25 is no longer supported. Upgrade core to 0.26 or later before
+you update this package, following core's own upgrade guide, or stay on v0.6 of this
+package until you can. If you already use core 0.26 or later, no action is needed.
+
 ## v0.6.0
 
 Core `^0.30` is supported alongside every previously supported `^0.19` through

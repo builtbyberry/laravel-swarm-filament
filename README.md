@@ -8,7 +8,7 @@ Free, read-only [Filament](https://filamentphp.com) observability panel for [Lar
 
 - PHP 8.4+
 - Filament 5.x
-- `builtbyberry/laravel-swarm` ^0.19 through ^0.30 (core 0.29 and later require Laravel 13.46.0 or later; core 0.30 also requires `laravel/ai` ^1.3.0)
+- `builtbyberry/laravel-swarm` ^0.26 through ^0.30 (core 0.29 and later require Laravel 13.46.0 or later; core 0.30 also requires `laravel/ai` ^1.3.0)
 
 The v0.3.0 `^0.27` compatibility work was tested against pinned core candidate
 `48ad4ef690363ca40ba7d3bd50e63e7fbe76ba4b`, with official Laravel AI v1.0.0
@@ -30,9 +30,9 @@ fresh Packagist-only ecosystem installation remains a separate shipping gate.
 
 By default, Composer no longer resolves to `laravel/ai` 0.11.2 and earlier, or 1.0.0 through
 1.2.3, because of security advisories. The minimum lanes therefore
-use AI 0.11.3 with core 0.26, and AI 1.3.0 with core 0.27 to 0.29. Core 0.19 to 0.25 is still
-allowed by `composer.json` but is no longer tested, because every AI release those versions
-accept is blocked.
+use AI 0.11.3 with core 0.26, and AI 1.3.0 with core 0.27 to 0.29. Core 0.25 and
+earlier is not supported, because every AI release those versions accept is blocked. Applications
+on those versions can stay on v0.6 of this package until they upgrade core.
 
 ### Token accounting
 

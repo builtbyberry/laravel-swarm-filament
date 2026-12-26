@@ -13,7 +13,6 @@ use BuiltByBerry\LaravelSwarm\Support\RunContext;
 use BuiltByBerry\LaravelSwarmFilament\Resources\SwarmRunResource;
 use BuiltByBerry\LaravelSwarmFilament\Resources\SwarmRunResource\Pages\ViewSwarmRun;
 use BuiltByBerry\LaravelSwarmFilament\Support\StreamTimelinePresenter;
-use Composer\InstalledVersions;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\View;
@@ -64,14 +63,9 @@ test('public core writes survive encrypted history reads through the actual deta
 });
 
 test('persisted typed tool results retain their lane semantics and causal corrections in the rendered timeline', function (string $outcome) {
-    $adoption = version_compare(InstalledVersions::getVersion('builtbyberry/laravel-swarm'), '0.26.0.0', '>=');
     $runId = 'compat-stream-'.$outcome;
     app(RunHistoryStore::class)->start($runId, 'App\\Swarms\\Example', 'sequential', new RunContext($runId, 'task'), [], 3600);
-    $arguments = ['id' => 'call-1', 'name' => 'lookup', 'arguments' => ['nested' => ['secret' => 'sw0:masked-argument', 'safe' => 'visible']], 'result' => ['secret' => 'sw0:masked-result', 'safe' => 'result visible'], 'resultId' => 'result-1'];
-    if ($adoption) {
-        $arguments['denied'] = $outcome === 'denied';
-        $arguments['failed'] = $outcome === 'failed';
-    }
+    $arguments = ['id' => 'call-1', 'name' => 'lookup', 'arguments' => ['nested' => ['secret' => 'sw0:masked-argument', 'safe' => 'visible']], 'result' => ['secret' => 'sw0:masked-result', 'safe' => 'result visible'], 'resultId' => 'result-1', 'denied' => $outcome === 'denied', 'failed' => $outcome === 'failed'];
     $event = new SwarmToolResult('tool-1', $runId, 0, 'App\\Agents\\Writer', new ToolResult(...$arguments), $outcome === 'success', $outcome === 'success' ? null : '[redacted]', 100);
     $event->withNodeId('node-1')->withInvocationId('invocation-1');
     $store = app(StreamEventStore::class);
@@ -110,15 +104,10 @@ test('persisted typed tool results retain their lane semantics and causal correc
         ->and($html)->toContain('Tool result', 'Void edge', 'Voids tool-1', 'swarm-tl__chip--marker', '#d97706')
         ->not->toContain('sw0:', 'masked-argument', 'masked-result');
 
-    if ($adoption) {
-        expect($payload['tool_result']['denied'] ?? false)->toBe($outcome === 'denied')
-            ->and($payload['tool_result']['failed'] ?? false)->toBe($outcome === 'failed');
-        // The timeline view consumes structural chips; outcome flags stay in its presenter payload.
-        expect($timeline['nodes'][0]['events'][0]['summary'])->toBe('Tool result');
-    } else {
-        // Legacy readers predate the candidate's native outcome preservation.
-        expect($payload['tool_result'])->not->toHaveKey('denied')->not->toHaveKey('failed');
-    }
+    expect($payload['tool_result']['denied'] ?? false)->toBe($outcome === 'denied')
+        ->and($payload['tool_result']['failed'] ?? false)->toBe($outcome === 'failed');
+    // The timeline view consumes structural chips; outcome flags stay in its presenter payload.
+    expect($timeline['nodes'][0]['events'][0]['summary'])->toBe('Tool result');
     foreach ($queries as $query) {
         expect(strtolower(ltrim($query['query'])))->toStartWith('select');
     }
