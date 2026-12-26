@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## v0.7.0 - 2026-12-25
+
+Requires Laravel Swarm v0.26 or later.
 
 ### Removed
 
