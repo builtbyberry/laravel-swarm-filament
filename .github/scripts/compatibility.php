@@ -11,14 +11,15 @@ const CANDIDATE_REF = 'e25842cab4291837dcce2ff6f4815e58feab9079';
 const NATIVE_CANDIDATE_REF = '48ad4ef690363ca40ba7d3bd50e63e7fbe76ba4b';
 const NATIVE_CANDIDATE_028_REF = '269f749102f8d4c525c12e5486c3f57893d78d6b';
 const NATIVE_CANDIDATE_029_REF = '4bb1dc38ea39ce1f78a56220e4693359613fe281';
-const NATIVE_AI_MINIMUM_REF = '101c7ea33cd8569d82570f753fbf38e48b7d3d95';
-const PUBLISHED_REF = 'be7df78e8fde12362cfff9007cfe723d572a5e4f';
-const AI_MINIMUM_REF = 'ee2c5162838d440c4e2e629ea93c8c87e838eaed';
+// The minimum lanes pin the lowest AI releases Composer still installs. Security
+// advisories block 0.11.2 and earlier, and 1.0.0 through 1.2.3.
+const NATIVE_AI_MINIMUM_REF = '6837b4c557f67e04e8a13d882fe7724032278c27';
+const AI_MINIMUM_REF = '6c76e9177ebc538b9de369eaf9d87719ddcd2013';
 const FILAMENT_REPOSITORIES = ['filament/filament' => 'filamentphp/panels', 'filament/support' => 'filamentphp/support'];
 // Published core v0.30.0 and the lowest official AI release it accepts.
 const PUBLISHED_030_REF = '5016a82c6f86f6c3df8f0401114b952e5d2d721a';
 const PUBLISHED_030_AI_MINIMUM_REF = '6837b4c557f67e04e8a13d882fe7724032278c27';
-const LANES = ['lowest', 'published-0.25', 'adoption-minimum', 'adoption-current', 'native1-minimum', 'native1-current', 'native1-028-minimum', 'native1-028-current', 'native1-029-minimum', 'native1-029-current', 'published-0.30-minimum', 'published-0.30-current'];
+const LANES = ['lowest', 'adoption-minimum', 'adoption-current', 'native1-minimum', 'native1-current', 'native1-028-minimum', 'native1-028-current', 'native1-029-minimum', 'native1-029-current', 'published-0.30-minimum', 'published-0.30-current'];
 
 function check(bool $condition, string $message): void
 {
@@ -39,9 +40,7 @@ function prepare(array $root, string $lane, ?array $candidate): array
     $native = str_starts_with($lane, 'native1-');
     $core028 = str_contains($lane, '-028');
     $core029 = str_contains($lane, '-029');
-    if ($lane === 'published-0.25') {
-        $root['require'][CORE] = '0.25.0';
-    } elseif (str_starts_with($lane, 'published-0.30-')) {
+    if (str_starts_with($lane, 'published-0.30-')) {
         $root['require'][CORE] = '0.30.0';
         $root['require-dev']['laravel/ai'] = $lane === 'published-0.30-minimum' ? '1.3.0' : '^1.3.0';
     } elseif (str_starts_with($lane, 'adoption-') || $native) {
@@ -56,8 +55,8 @@ function prepare(array $root, string $lane, ?array $candidate): array
         $root['repositories'] = [['type' => 'package', 'package' => $candidate]];
         $root['require'][CORE] = $candidate['version'];
         $root['require-dev']['laravel/ai'] = $native
-            ? (str_ends_with($lane, '-minimum') ? '1.0.0' : '^1.0')
-            : ($lane === 'adoption-minimum' ? '0.11.2' : '^0.11.2');
+            ? (str_ends_with($lane, '-minimum') ? '1.3.0' : '^1.0')
+            : ($lane === 'adoption-minimum' ? '0.11.3' : '^0.11.2');
     }
 
     return $root;
@@ -96,22 +95,22 @@ function verify(array $locked, array $installed, string $lane): array
         if ($name === CORE) {
             if ($core030) {
                 check($version === '0.30.0' && $ref === PUBLISHED_030_REF, 'Expected published core v0.30.0 at its tag commit.');
-            } elseif ($adoption || $lane === 'published-0.25') {
-                check($version === ($native ? ($core029 ? '0.29.0' : ($core028 ? '0.28.0' : '0.27.0')) : ($adoption ? '0.26.0' : '0.25.0')), 'Wrong core version for lane.');
-                check($ref === ($native ? ($core029 ? NATIVE_CANDIDATE_029_REF : ($core028 ? NATIVE_CANDIDATE_028_REF : NATIVE_CANDIDATE_REF)) : ($adoption ? CANDIDATE_REF : PUBLISHED_REF)), 'Wrong core source for lane.');
+            } elseif ($adoption) {
+                check($version === ($native ? ($core029 ? '0.29.0' : ($core028 ? '0.28.0' : '0.27.0')) : '0.26.0'), 'Wrong core version for lane.');
+                check($ref === ($native ? ($core029 ? NATIVE_CANDIDATE_029_REF : ($core028 ? NATIVE_CANDIDATE_028_REF : NATIVE_CANDIDATE_REF)) : CANDIDATE_REF), 'Wrong core source for lane.');
             } else {
-                check((bool) preg_match('/^0\.(19|20|21|22|23|24|25)\./', $version), 'Lowest lane must retain a supported pre-0.26 core.');
+                check(str_starts_with($version, '0.26.'), 'Lowest lane must resolve core 0.26, the oldest line Composer installs.');
             }
         } elseif ($name === 'laravel/ai' && $adoption) {
             if ($native) {
                 check(version_compare($version, '1.0.0', '>=') && version_compare($version, '2.0.0', '<'), 'Expected official stable AI ^1.0.');
                 if (str_ends_with($lane, '-minimum')) {
-                    check($version === '1.0.0' && $ref === NATIVE_AI_MINIMUM_REF, 'Expected exact official native AI minimum.');
+                    check($version === '1.3.0' && $ref === NATIVE_AI_MINIMUM_REF, 'Expected exact official native AI minimum.');
                 }
             } else {
                 check(version_compare($version, '0.11.2', '>=') && version_compare($version, '0.12.0', '<'), 'Expected official stable AI ^0.11.2.');
                 if ($lane === 'adoption-minimum') {
-                    check($version === '0.11.2' && $ref === AI_MINIMUM_REF, 'Expected exact official AI minimum.');
+                    check($version === '0.11.3' && $ref === AI_MINIMUM_REF, 'Expected exact official AI minimum.');
                 }
             }
         } elseif ($name === 'laravel/ai' && $core030) {

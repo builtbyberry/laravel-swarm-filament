@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- Composer no longer installs `laravel/ai` 0.11.2 and earlier, or 1.0.0 through 1.2.3, by default because of security advisories. The compatibility lanes now use the lowest releases it does install: `laravel/ai` 0.11.3 with core 0.26, and 1.3.0 with core 0.27 to 0.29.
+- Core 0.19 to 0.25 is still allowed by `composer.json` but is no longer tested, because every `laravel/ai` release those versions accept is blocked. The `published-0.25` lane is removed, and the `lowest` lane now resolves core 0.26.
+
+No runtime, schema, configuration or dependency range change in this package.
+
 ## v0.6.0 - 2026-12-25
 
 Compatibility with Laravel Swarm v0.30.0.
