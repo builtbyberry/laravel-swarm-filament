@@ -37,7 +37,7 @@ function readJson(string $path): array
 function prepare(array $root, string $lane, ?array $candidate): array
 {
     check(in_array($lane, LANES, true), 'Unknown compatibility lane.');
-    check(($root['require'][CORE] ?? null) === '^0.19 || ^0.20 || ^0.21 || ^0.22 || ^0.23 || ^0.24 || ^0.25 || ^0.26 || ^0.27 || ^0.28 || ^0.29 || ^0.30', 'Keep the complete supported core range.');
+    check(($root['require'][CORE] ?? null) === '^0.26 || ^0.27 || ^0.28 || ^0.29 || ^0.30', 'Keep the complete supported core range.');
     $native = str_starts_with($lane, 'native1-');
     $core028 = str_contains($lane, '-028');
     $core029 = str_contains($lane, '-029');

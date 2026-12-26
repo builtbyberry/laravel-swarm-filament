@@ -198,6 +198,8 @@ rejects(fn () => prepare($root, 'adoption-current', ['name' => 'example/fork', '
 rejects(fn () => prepare($root, 'adoption-current', ['name' => CORE, 'require' => ['laravel/ai' => '^0.10']]), 'wrong manifest contract');
 $badRoot = $root;
 $badRoot['require'][CORE] = '^0.26';
-rejects(fn () => prepare($badRoot, 'adoption-current', ['name' => CORE, 'require' => ['laravel/ai' => '^0.11.2']]), 'dropped older ranges');
+rejects(fn () => prepare($badRoot, 'adoption-current', ['name' => CORE, 'require' => ['laravel/ai' => '^0.11.2']]), 'dropped supported ranges');
+$badRoot['require'][CORE] = '^0.19 || ^0.20 || ^0.21 || ^0.22 || ^0.23 || ^0.24 || ^0.25 || ^0.26 || ^0.27 || ^0.28 || ^0.29 || ^0.30';
+rejects(fn () => prepare($badRoot, 'adoption-current', ['name' => CORE, 'require' => ['laravel/ai' => '^0.11.2']]), 'restored untested ranges');
 rejects(fn () => verify([], [], 'unknown'), 'unknown lane');
-echo count(LANES).' positive lanes and '.($controls + 4)." negative dependency controls passed.\n";
+echo count(LANES).' positive lanes and '.($controls + 5)." negative dependency controls passed.\n";
